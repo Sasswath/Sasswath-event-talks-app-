@@ -465,14 +465,64 @@ function setupEventListeners() {
         }
     });
     
-    // Global ESC key to close modal or clear selection
+    // Global keyboard shortcuts (ESC, Arrows, and Compose keys)
     document.addEventListener('keydown', (e) => {
+        // 1. ESC to close modal or clear selection (always active if modal is open)
         if (e.key === 'Escape') {
             if (tweetModal.classList.contains('active')) {
                 closeTweetComposer();
             } else if (selectedUpdateId) {
                 deselectAll();
             }
+            return;
+        }
+
+        // Prevent other shortcuts if typing in input fields or textareas
+        const activeEl = document.activeElement;
+        if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.isContentEditable)) {
+            return;
+        }
+
+        const visibleCards = Array.from(document.querySelectorAll('.update-card'));
+        if (visibleCards.length === 0) return;
+
+        // Find currently selected card index
+        const currentIndex = visibleCards.findIndex(card => card.getAttribute('data-id') === selectedUpdateId);
+        let targetIndex = -1;
+
+        if (e.key === 'ArrowDown' || e.key === 'j') {
+            e.preventDefault();
+            if (currentIndex === -1) {
+                targetIndex = 0;
+            } else if (currentIndex < visibleCards.length - 1) {
+                targetIndex = currentIndex + 1;
+            } else {
+                targetIndex = visibleCards.length - 1; // Clamp
+            }
+        } else if (e.key === 'ArrowUp' || e.key === 'k') {
+            e.preventDefault();
+            if (currentIndex === -1) {
+                targetIndex = visibleCards.length - 1;
+            } else if (currentIndex > 0) {
+                targetIndex = currentIndex - 1;
+            } else {
+                targetIndex = 0; // Clamp
+            }
+        } else if ((e.key === 't' || e.key === 'T' || e.key === 'c' || e.key === 'C' || e.key === 'Enter' || e.key === ' ') && !tweetModal.classList.contains('active')) {
+            if (selectedUpdateId) {
+                e.preventDefault();
+                openTweetComposer();
+                showToast('Draft Composer opened via shortcut!', 'info');
+            }
+        }
+
+        if (targetIndex !== -1) {
+            const targetCard = visibleCards[targetIndex];
+            const targetId = targetCard.getAttribute('data-id');
+            selectCard(targetId);
+            
+            // Smooth scroll to card
+            targetCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
     });
 }

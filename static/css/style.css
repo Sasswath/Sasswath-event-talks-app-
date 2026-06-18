@@ -358,6 +358,33 @@ body {
     font-size: 0.875rem;
     color: var(--text-muted);
     margin-top: 4px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.kbd-tip {
+    font-size: 0.775rem;
+    color: var(--text-dark);
+    margin-left: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.kbd-tip kbd {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-family: var(--font-primary);
+    font-size: 0.7rem;
+    font-weight: 600;
+    box-shadow: 0 1.5px 0 rgba(0, 0, 0, 0.4);
+    color: var(--text-title);
+    line-height: 1;
+    display: inline-block;
 }
 
 /* Buttons */
